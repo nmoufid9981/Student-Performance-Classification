@@ -1,0 +1,402 @@
+\documentclass[11pt,a4paper]{article}
+
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[french]{babel}
+\usepackage{lmodern}
+\usepackage{microtype}
+\usepackage{amsmath}
+\usepackage[a4paper,margin=2cm,headheight=14pt]{geometry}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{tabularx}
+\usepackage{array}
+\usepackage{enumitem}
+\usepackage{titlesec}
+\usepackage{xcolor}
+\usepackage{fancyhdr}
+\usepackage{hyperref}
+
+\definecolor{navy}{HTML}{17365D}
+\definecolor{teal}{HTML}{167C80}
+\definecolor{pale}{HTML}{EEF4F8}
+\definecolor{muted}{HTML}{566573}
+
+\hypersetup{
+    colorlinks=true,
+    linkcolor=navy,
+    urlcolor=teal,
+    citecolor=navy,
+    pdftitle={Prédiction de la réussite scolaire des étudiants},
+    pdfauthor={Étudiants du Master ISI -- S1}
+}
+
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{3pt}
+\linespread{1.1}
+\setlist[itemize]{leftmargin=1.2em,itemsep=1.5pt,topsep=3pt,parsep=0pt}
+\setlist[enumerate]{leftmargin=1.5em,itemsep=1.5pt,topsep=3pt,parsep=0pt}
+\renewcommand{\arraystretch}{1.15}
+\titleformat{\subsection}{\normalsize\bfseries\color{teal}}{}{0pt}{}
+\titlespacing*{\subsection}{0pt}{7pt}{2pt}
+
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\small\color{muted}Student Performance Classification}
+\fancyhead[R]{\small\color{muted}Master ISI -- S1}
+\fancyfoot[C]{\small\color{muted}Page \thepage\ sur 10}
+\renewcommand{\headrulewidth}{0.4pt}
+\renewcommand{\footrulewidth}{0pt}
+
+\newcommand{\reportsection}[1]{%
+  {\Large\bfseries\color{navy}#1}\par
+  \vspace{2pt}{\color{teal}\rule{\linewidth}{1.2pt}}\vspace{5pt}
+}
+\newcommand{\key}[1]{\textbf{\color{navy}#1}}
+
+\begin{document}
+
+% Page 1 — couverture
+\thispagestyle{empty}
+\vspace*{0.5cm}
+\begin{center}
+\includegraphics[width=0.96\linewidth,height=5.2cm,keepaspectratio]{assets/faculte-logo.png}
+\end{center}
+
+\vfill
+\begin{center}
+\color{teal}\rule{0.82\linewidth}{1.5pt}\\[0.55cm]
+{\Large\bfseries\color{navy}RAPPORT DE PROJET}\\[0.45cm]
+{\huge\bfseries\color{navy}Prédiction de la réussite scolaire}\\[0.25cm]
+{\Large\color{muted}Classification binaire et comparaison de modèles}\\[0.55cm]
+\color{teal}\rule{0.82\linewidth}{1.5pt}
+\end{center}
+
+\vfill
+\begin{center}
+\colorbox{pale}{%
+  \begin{minipage}{0.88\linewidth}
+    \centering
+    \vspace{12pt}
+    \textbf{Master ISI -- Semestre 1}\\
+    Module : \textbf{Techniques de Machine Learning}
+    \vspace{12pt}
+  \end{minipage}
+}
+\end{center}
+
+\vfill
+\begin{center}
+\begin{tabular}{>{\bfseries}r l}
+Réalisé par : & MEZAROU Assia\\
+              & MOUFID Nouhaila\\[6pt]
+Encadré par : & Pr. KALLOUBI Fahd\\
+\end{tabular}
+\end{center}
+
+\vfill
+\begin{center}
+{\color{muted}Année universitaire 2026--2027}\\
+{\color{muted}Marrakech, décembre 2026}
+\end{center}
+\vspace*{0.5cm}
+\clearpage
+
+% Page 2 — résumé
+\reportsection{Résumé}
+Ce projet étudie la prédiction de la réussite à l'examen final de portugais à partir de caractéristiques scolaires, familiales et personnelles. À partir du jeu \textit{Student Performance}, la note finale \(G3\) est transformée en cible binaire : réussite si \(G3 \geq 10\), échec sinon. Les notes intermédiaires \(G1\) et \(G2\), ainsi que \(G3\), sont exclues des variables explicatives afin d'éviter une fuite de données.
+
+Après vérification de la qualité des données, les variables numériques sont standardisées et les variables catégorielles encodées par One-Hot Encoding au sein de pipelines scikit-learn. Huit configurations sont comparées sur un même jeu de test stratifié. La recherche d'hyperparamètres est réalisée sur les seules données d'entraînement avec une validation croisée stratifiée à cinq plis et le F1 macro comme critère.
+
+Le meilleur F1 macro observé sur le test est obtenu par le Gradient Boosting optimisé (0,587), légèrement devant AdaBoost (0,586). Cependant, le rappel de la classe « échec » reste faible pour le meilleur modèle (0,25). La régression logistique détecte davantage d'échecs (rappel 0,45), au prix d'une performance globale plus faible. Les résultats montrent qu'aucun modèle ne peut être retenu sans préciser le coût relatif des erreurs.
+
+\vspace{6pt}
+\key{Mots-clés :} apprentissage supervisé, classification binaire, réussite scolaire, déséquilibre des classes, validation croisée, scikit-learn.
+
+\vspace{8pt}
+\reportsection{Sommaire}
+\begin{tabularx}{\linewidth}{>{\bfseries}p{3.5cm} X r}
+\hyperlink{sec:introduction}{1. Introduction} & Problématique, objectifs et démarche & \hyperlink{sec:introduction}{3}\\
+\hyperlink{sec:donnees}{2. Données} & Source, qualité et définition de la cible & \hyperlink{sec:donnees}{4}\\
+\hyperlink{sec:protocole}{3. Protocole} & Préparation et séparation des données & \hyperlink{sec:protocole}{5}\\
+\hyperlink{sec:modeles}{4. Modèles} & Algorithmes et critères d'évaluation & \hyperlink{sec:modeles}{6}\\
+\hyperlink{sec:resultats}{5. Résultats} & Comparaison sur le jeu de test & \hyperlink{sec:resultats}{7}\\
+\hyperlink{sec:interpretation}{6. Interprétation} & Erreurs et importance des variables & \hyperlink{sec:interpretation}{8}\\
+\hyperlink{sec:limites}{7. Limites} & Reproductibilité et usage responsable & \hyperlink{sec:limites}{9}\\
+\hyperlink{sec:conclusion}{8. Conclusion} & Perspectives et références & \hyperlink{sec:conclusion}{10}\\
+\end{tabularx}
+\clearpage
+
+% Page 3 — introduction
+\hypertarget{sec:introduction}{}
+\reportsection{1. Introduction}
+La réussite scolaire dépend de facteurs multiples : antécédents académiques, assiduité, contexte familial et environnement de l'élève. L'analyse de données peut aider à décrire ces facteurs et à repérer des profils nécessitant une attention particulière. Elle ne remplace toutefois ni l'évaluation pédagogique ni l'accompagnement humain.
+
+\subsection*{1.1 Problématique}
+La question étudiée est la suivante : \textit{dans quelle mesure des informations disponibles sur un élève permettent-elles de classer son résultat à l'examen final de portugais comme une réussite ou un échec ?} Cette formulation est une tâche de classification supervisée : le résultat historique est connu lors de l'apprentissage, puis le modèle apprend une règle de prédiction.
+
+\subsection*{1.2 Objectifs}
+\begin{itemize}
+  \item examiner la structure et la qualité des observations disponibles ;
+  \item construire une cible binaire interprétable à partir de la note finale ;
+  \item préparer conjointement les variables numériques et catégorielles ;
+  \item comparer des modèles linéaires, des arbres et des méthodes ensemblistes ;
+  \item analyser les erreurs, en portant une attention particulière aux élèves en échec.
+\end{itemize}
+
+\subsection*{1.3 Portée et précautions}
+Le but n'est pas de diagnostiquer ou de sanctionner un élève. Une prédiction incorrecte peut avoir des conséquences importantes, surtout lorsqu'un échec réel n'est pas repéré. Le modèle est donc évalué avec des métriques par classe, et ses sorties doivent être considérées comme des signaux exploratoires. Les associations détectées ne prouvent pas qu'une caractéristique cause la réussite ou l'échec.
+
+\subsection*{1.4 Démarche}
+Le travail suit un cycle de science des données : inspection du jeu, définition de la cible, séparation entraînement/test, prétraitement intégré, apprentissage, validation croisée, évaluation et interprétation. Le notebook \texttt{01\_Data\_Exploration.ipynb} conserve les expériences et les sorties qui servent de base aux résultats de ce rapport. Les sections suivantes décrivent le protocole et ses limites afin de rendre les conclusions vérifiables.
+
+\subsection*{1.5 Organisation de l'étude}
+L'étude distingue trois étapes pour limiter les biais : une phase d'entraînement pour ajuster les modèles, une validation croisée interne pour comparer les hyperparamètres, puis une évaluation sur le jeu de test. L'interprétation revient enfin sur les erreurs et sur les conditions nécessaires avant toute utilisation réelle.
+\clearpage
+
+% Page 4 — données
+\hypertarget{sec:donnees}{}
+\reportsection{2. Données et exploration}
+\subsection*{2.1 Source et contenu}
+Le fichier utilisé est \texttt{student-por.csv}, relatif aux élèves suivant des cours de portugais dans le jeu de référence \textit{Student Performance} [1, 2]. Il contient 649 observations et 33 colonnes : 17 variables catégorielles et 16 variables numériques, dont les notes scolaires. Les caractéristiques couvrent notamment l'âge, l'école, le temps d'étude, les absences, le soutien scolaire et la situation familiale.
+
+\subsection*{2.2 Contrôles de qualité}
+L'inspection du fichier ne relève aucune valeur manquante ni ligne dupliquée. Les plages attendues des variables numériques et les modalités des indicateurs oui/non ont également été vérifiées. Certaines observations sont signalées par la règle de l'intervalle interquartile, particulièrement pour les variables discrètes comme les échecs antérieurs ou les absences. Elles sont conservées : un signalement statistique ne suffit pas à conclure qu'une valeur est erronée.
+
+L'analyse exploratoire comprend aussi l'examen de la distribution de \(G3\) et le décompte des observations de part et d'autre du seuil de réussite. Ces vérifications permettent de confirmer que la cible est bien construite à partir de la note finale et de rendre visible le déséquilibre avant l'entraînement.
+
+\subsection*{2.3 Définition de la cible}
+La variable cible est dérivée de la note finale :
+\[
+\texttt{Pass} =
+\begin{cases}
+1 & \text{si } G3 \geq 10 \quad (\text{réussite}),\\
+0 & \text{si } G3 < 10 \quad (\text{échec}).
+\end{cases}
+\]
+
+\begin{center}
+\begin{tabular}{lrr}
+\toprule
+Classe & Effectif & Part\\
+\midrule
+Réussite (\(G3\geq10\)) & 549 & 84,59\,\%\\
+Échec (\(G3<10\)) & 100 & 15,41\,\%\\
+\midrule
+Total & 649 & 100\,\%\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+La cible est fortement déséquilibrée : la classe réussite est environ 5,5 fois plus fréquente. L'accuracy peut donc donner une impression excessive de qualité si le modèle prédit majoritairement la classe la plus fréquente. La suite rapporte par conséquent le F1 macro et les mesures spécifiques à la classe échec.
+
+\subsection*{2.4 Variables utilisées}
+Après exclusion des notes et de la cible, 30 variables explicatives restent disponibles : 13 numériques et 17 catégorielles. Cette sélection évite d'utiliser \(G3\), qui définit directement le résultat, et \(G1\), \(G2\), qui sont des notes intermédiaires susceptibles de rendre l'estimation artificiellement facile.
+\clearpage
+
+% Page 5 — préparation et protocole
+\hypertarget{sec:protocole}{}
+\reportsection{3. Préparation et protocole expérimental}
+\subsection*{3.1 Découpage des données}
+Les observations sont réparties en un ensemble d'entraînement de 519 lignes (80\,\%) et un ensemble de test de 130 lignes (20\,\%). Le découpage est stratifié par cible et fixé avec \texttt{random\_state=42}. Les proportions des classes sont ainsi proches dans les deux ensembles : environ 15,4\,\% d'échecs et 84,6\,\% de réussites. Les contrôles du notebook vérifient l'absence de chevauchement entre les partitions.
+
+\begin{center}
+\small
+\begin{tabular}{lrrr}
+\toprule
+Partition & Effectif & Échec & Réussite\\
+\midrule
+Entraînement & 519 & 80 (15,41\,\%) & 439 (84,59\,\%)\\
+Test & 130 & 20 (15,38\,\%) & 110 (84,62\,\%)\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\subsection*{3.2 Prétraitement}
+Le prétraitement est intégré à un \texttt{ColumnTransformer} au sein d'un pipeline :
+\begin{itemize}
+  \item \key{variables numériques :} standardisation par \texttt{StandardScaler} ;
+  \item \key{variables catégorielles :} encodage indicateur par \texttt{OneHotEncoder}, avec tolérance aux catégories inconnues.
+\end{itemize}
+Les transformations sont ajustées sur les données d'entraînement et appliquées ensuite au test. Après encodage, les 30 variables d'origine produisent 56 colonnes transformées.
+
+\subsection*{3.3 Prévention des fuites et validation}
+Pour les recherches d'hyperparamètres, le prétraitement est contenu dans le pipeline évalué à chaque pli ; ses paramètres ne sont donc pas appris à partir du pli de validation. La validation croisée utilise cinq plis stratifiés, mélangés avec une graine fixe. Le jeu de test n'intervient pas dans la recherche des paramètres.
+
+\subsection*{3.4 Critère principal}
+Le critère de recherche est le F1 macro, moyenne non pondérée des F1 des deux classes. Il donne le même poids à la réussite et à l'échec, quelle que soit leur fréquence. Les résultats sur le test incluent également l'accuracy, la précision, le rappel et le F1 de la classe échec. La sélection finale parmi plusieurs candidats examinés sur le test reste toutefois susceptible d'un biais de sélection ; ce point est discuté en page 9.
+\clearpage
+
+% Page 6 — modèles
+\hypertarget{sec:modeles}{}
+\reportsection{4. Modèles et critères d'évaluation}
+\subsection*{4.1 Modèles comparés}
+\begin{center}
+\small
+\begin{tabularx}{\linewidth}{>{\bfseries}p{3.4cm}p{2.9cm}X}
+\toprule
+Modèle & Famille & Principe résumé\\
+\midrule
+Régression logistique & Linéaire & Frontière de décision probabiliste ; classes pondérées.\\
+Arbre de décision & Arbre & Règles successives, interprétables mais sensibles à la variance.\\
+Forêt aléatoire & Bagging & Agrégation de 300 arbres entraînés sur des échantillons bootstrap.\\
+Bagging & Bagging & Agrégation de 150 arbres de décision.\\
+AdaBoost & Boosting & Apprentissage séquentiel avec attention accrue aux erreurs précédentes.\\
+Gradient Boosting & Boosting & Ajout séquentiel d'arbres pour réduire les erreurs résiduelles.\\
+\bottomrule
+\end{tabularx}
+\end{center}
+Les versions optimisées de la forêt aléatoire et du Gradient Boosting sont évaluées en plus de leurs configurations initiales. Les modèles utilisant des poids de classes sont explicitement paramétrés pour tenir compte du déséquilibre. XGBoost, qui dépend d'une bibliothèque facultative, n'était pas disponible dans l'environnement et n'est pas inclus dans les résultats.
+
+\subsection*{4.2 Recherche d'hyperparamètres}
+Deux recherches par grille utilisent la validation croisée stratifiée à cinq plis. Pour la forêt aléatoire, les paramètres retenus sont \texttt{n\_estimators=150}, \texttt{max\_depth=8}, \texttt{min\_samples\_leaf=3} et \texttt{class\_weight=balanced} ; le F1 macro moyen de validation croisée est 0,753. Pour Gradient Boosting, les paramètres retenus sont \texttt{n\_estimators=100}, \texttt{learning\_rate=0.1} et \texttt{max\_depth=2}, avec un F1 macro moyen de 0,703.
+
+\subsection*{4.3 Mesures}
+\begin{itemize}
+  \item \key{Accuracy :} proportion de prédictions correctes, toutes classes confondues.
+  \item \key{Précision échec :} parmi les élèves prédits en échec, part réellement en échec.
+  \item \key{Rappel échec :} parmi les élèves réellement en échec, part repérée par le modèle.
+  \item \key{F1 échec :} moyenne harmonique de la précision et du rappel pour cette classe.
+  \item \key{F1 macro :} moyenne des F1 des classes réussite et échec, sans pondération par leurs effectifs.
+\end{itemize}
+Pour la classe échec, en notant \(TP\) les échecs correctement repérés, \(FP\) les réussites prédites à tort en échec et \(FN\) les échecs manqués :
+\[
+\text{Précision}=\frac{TP}{TP+FP},\qquad
+\text{Rappel}=\frac{TP}{TP+FN},\qquad
+F1=\frac{2\,\text{Précision}\times\text{Rappel}}
+{\text{Précision}+\text{Rappel}}.
+\]
+Dans un contexte de repérage précoce, manquer un élève en difficulté peut être plus préoccupant que signaler à tort un élève comme étant à risque. Le seuil de décision et la métrique prioritaire doivent donc être définis avec les équipes pédagogiques, et non uniquement à partir d'une moyenne statistique.
+\clearpage
+
+% Page 7 — résultats
+\hypertarget{sec:resultats}{}
+\reportsection{5. Résultats sur le jeu de test}
+Le tableau présente les scores obtenus sur les 130 observations de test (20 échecs et 110 réussites). Les valeurs sont reprises des sorties du notebook et arrondies à trois décimales.
+
+\begin{center}
+\small
+\begin{tabularx}{\linewidth}{>{\raggedright\arraybackslash}Xrrrr}
+\toprule
+Modèle & Accuracy & Précision échec & Rappel échec & F1 macro\\
+\midrule
+Gradient Boosting optimisé & 0,808 & 0,333 & 0,250 & \textbf{0,587}\\
+AdaBoost & 0,785 & 0,300 & 0,300 & 0,586\\
+Gradient Boosting & 0,800 & 0,312 & 0,250 & 0,581\\
+Bagging & 0,800 & 0,286 & 0,200 & 0,560\\
+Forêt aléatoire optimisée & 0,769 & 0,250 & 0,250 & 0,557\\
+Régression logistique & 0,654 & 0,209 & \textbf{0,450} & 0,529\\
+Forêt aléatoire & \textbf{0,815} & 0,250 & 0,100 & 0,520\\
+Arbre de décision & 0,685 & 0,111 & 0,150 & 0,468\\
+\midrule
+Référence : toujours prédire réussite & 0,846 & 0,000 & 0,000 & 0,458\\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+\smallskip
+\textit{Référence calculée sur le jeu de test : elle prédit systématiquement la classe majoritaire et n'identifie aucun échec. Son accuracy élevée (0,846) montre pourquoi cette seule mesure ne suffit pas dans ce problème.}
+
+\subsection*{5.1 Lecture des résultats}
+Le meilleur F1 macro est celui du Gradient Boosting optimisé (0,587), à un millième seulement d'AdaBoost. Le meilleur rappel de la classe échec est celui de la régression logistique (0,450) : elle repère 9 des 20 échecs, mais ne présente qu'une accuracy de 0,654. À l'inverse, la forêt aléatoire non optimisée atteint l'accuracy la plus élevée (0,815) mais ne détecte que 2 échecs sur 20 (rappel 0,10).
+
+\subsection*{5.2 Effet de l'optimisation}
+La forêt aléatoire optimisée améliore le F1 macro de 0,520 à 0,557 et le rappel échec de 0,100 à 0,250, tout en réduisant l'accuracy de 0,815 à 0,769. Le Gradient Boosting optimisé progresse plus modestement en F1 macro, de 0,581 à 0,587, et conserve un rappel échec de 0,250. L'optimisation modifie donc le compromis entre classes ; elle ne garantit pas une amélioration de chaque métrique.
+\clearpage
+
+% Page 8 — erreurs et interprétation
+\hypertarget{sec:interpretation}{}
+\reportsection{6. Analyse des erreurs et interprétation}
+\subsection*{6.1 Matrices de confusion}
+Les lignes représentent la classe réelle et les colonnes la classe prédite. Pour le meilleur F1 macro, le Gradient Boosting optimisé obtient :
+\[
+\begin{array}{c|rr}
+ & \text{Prédit échec} & \text{Prédit réussite}\\\hline
+\text{Réel échec} & 5 & 15\\
+\text{Réel réussite} & 10 & 100
+\end{array}
+\]
+Il identifie 5 des 20 échecs et manque les 15 autres. Il signale aussi 10 élèves en réussite comme étant en échec. La régression logistique donne :
+\[
+\begin{array}{c|rr}
+ & \text{Prédit échec} & \text{Prédit réussite}\\\hline
+\text{Réel échec} & 9 & 11\\
+\text{Réel réussite} & 34 & 76
+\end{array}
+\]
+Elle rate moins d'échecs (11 contre 15), mais génère davantage de fausses alertes et classe moins bien les réussites.
+
+\subsection*{6.2 Compromis de décision}
+Le choix du modèle dépend de l'usage envisagé. Si l'objectif prioritaire est de repérer un maximum d'élèves en difficulté, la régression logistique est préférable parmi les modèles testés selon le rappel échec, mais son résultat demeure insuffisant. Si l'on souhaite équilibrer les performances entre classes, le Gradient Boosting optimisé obtient le meilleur F1 macro, avec une performance proche d'AdaBoost. Dans les deux cas, les erreurs restent nombreuses.
+
+\subsection*{6.3 Importance des variables}
+Une analyse par permutation, calculée sur le jeu de test avec le F1 macro, place parmi les variables les plus influentes : les échecs antérieurs (\texttt{failures}), le souhait de poursuivre des études (\texttt{higher}), les absences, le niveau d'éducation de la mère (\texttt{Medu}), la raison du choix de l'école et la profession du père. Les baisses moyennes de F1 macro observées pour les premières variables sont modestes (environ 0,016 à 0,021).
+
+\begin{center}
+\small
+\begin{tabular}{lr}
+\toprule
+Variable & Baisse moyenne du F1 macro\\
+\midrule
+Échecs antérieurs (\texttt{failures}) & 0,0205\\
+Souhait d'études supérieures (\texttt{higher}) & 0,0194\\
+Absences & 0,0177\\
+Éducation de la mère (\texttt{Medu}) & 0,0165\\
+Raison du choix de l'école & 0,0136\\
+Profession du père (\texttt{Fjob}) & 0,0122\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+Ces importances décrivent l'effet d'une perturbation sur les prédictions du modèle ; elles ne démontrent ni causalité ni mécanisme social. Elles peuvent aussi varier avec le jeu de données, la partition et la méthode d'estimation.
+\clearpage
+
+% Page 9 — limites et application
+\hypertarget{sec:limites}{}
+\reportsection{7. Limites, reproductibilité et usage responsable}
+\subsection*{7.1 Limites méthodologiques}
+\begin{itemize}
+  \item Le test contient seulement 20 élèves en échec : une ou deux observations modifient fortement le rappel et le F1 de cette classe.
+  \item Le jeu est modeste et provient d'un contexte scolaire précis ; les scores ne se généralisent pas automatiquement à d'autres régions, matières ou années.
+  \item Les scores de validation croisée (0,753 pour la forêt optimisée et 0,703 pour Gradient Boosting) dépassent ceux du test (F1 macro 0,557 et 0,587). Cette différence peut refléter la variabilité de l'échantillon et un ajustement aux données d'entraînement.
+  \item Plusieurs modèles sont comparés sur le même test et le meilleur y est choisi. Même si la grille d'hyperparamètres n'utilise pas le test, cette sélection finale peut rendre le score gagnant optimiste. Une évaluation finale indépendante est nécessaire.
+  \item Une divergence entre une interprétation textuelle antérieure de l'arbre de décision et ses effectifs calculés a été constatée. Le présent rapport retient les sorties numériques (matrice : \(\begin{bmatrix}3&17\\24&86\end{bmatrix}\)).
+\end{itemize}
+
+\subsection*{7.2 Application de prédiction}
+Le dépôt inclut \texttt{predict\_student.py}, qui applique le Gradient Boosting avec les paramètres retenus. Le script exige un profil complet d'une seule ligne et refuse les notes \(G1\), \(G2\), \(G3\) ainsi que la cible \texttt{Pass}. Il affiche une classe et une probabilité estimée. Le README précise les dépendances et la procédure d'exécution.
+
+\subsection*{7.3 Usage responsable}
+La sortie ne doit pas servir à prendre automatiquement une décision scolaire, à étiqueter un élève ou à restreindre son accès à une aide. Les données personnelles exigent confidentialité et gouvernance adaptées. Avant tout usage réel, il faudrait mesurer les erreurs par sous-groupes, vérifier l'équité, calibrer les probabilités, choisir les seuils avec des professionnels et recueillir des données plus récentes et représentatives.
+\clearpage
+
+% Page 10 — conclusion et références
+\hypertarget{sec:conclusion}{}
+\reportsection{8. Conclusion et perspectives}
+Ce projet a construit une chaîne reproductible de classification à partir de 649 dossiers scolaires. La cible distingue les élèves ayant obtenu au moins 10/20 à l'examen final des autres. Après exclusion des notes susceptibles de révéler le résultat, le prétraitement et la modélisation ont été comparés sur un test stratifié indépendant de l'entraînement.
+
+Le Gradient Boosting optimisé présente le meilleur F1 macro mesuré (0,587), tandis que la régression logistique atteint le rappel le plus élevé pour les élèves en échec (0,450). Aucun résultat n'est toutefois suffisamment solide pour une utilisation autonome : le meilleur modèle manque encore trois échecs sur quatre, et le test ne contient que 20 exemples de cette classe. L'accuracy seule est particulièrement trompeuse pour ce jeu déséquilibré.
+
+\subsection*{Perspectives}
+\begin{itemize}
+  \item réserver un jeu de test final, non utilisé pour choisir le modèle, ou employer une validation imbriquée ;
+  \item recueillir davantage d'exemples d'échec et étudier la stabilité des résultats par répétition ou intervalles d'incertitude ;
+  \item comparer les seuils de décision et les coûts des faux négatifs et des fausses alertes avec les équipes éducatives ;
+  \item analyser les performances par sous-groupes et valider le modèle sur des données externes ;
+  \item compléter l'interprétation par des analyses de calibration et une documentation de l'usage prévu.
+\end{itemize}
+
+\subsection*{Références}
+\small
+\begin{enumerate}[label={[\arabic*]},leftmargin=1.5em]
+  \item P. Cortez et A. Silva, « Using Data Mining to Predict Secondary School Student Performance », dans \textit{Proceedings of the 5th FUBUTEC}, pp. 5--12, 2008.
+  \item P. Cortez, \textit{Student Performance Data Set}, UCI Machine Learning Repository. \url{https://archive.ics.uci.edu/dataset/320/student+performance}
+  \item F. Pedregosa et al., « Scikit-learn: Machine Learning in Python », \textit{Journal of Machine Learning Research}, vol. 12, pp. 2825--2830, 2011.
+\end{enumerate}
+\vfill
+\begin{center}
+\color{teal}\rule{0.55\linewidth}{1pt}\\
+\small\color{muted}Rapport préparé dans le cadre du Master ISI -- Semestre 1
+\end{center}
+
+\end{document}

@@ -30,6 +30,9 @@ Les variables disponibles couvrent notamment l'âge, l'école, le temps d'étude
 Student-Performance-Classification/
 ├── 01_Data_Exploration.ipynb       # Exploration, modèles et comparaison
 ├── predict_student.py              # Prédiction pour un élève
+├── rapport_projet.tex              # Rapport académique
+├── assets/
+│   └── faculte-logo.png            # Logo sur la page de garde du rapport
 ├── data/
 │   ├── raw/
 │   │   └── student-por.csv         # Données historiques
@@ -99,6 +102,16 @@ jupyter notebook 01_Data_Exploration.ipynb
 
 Le notebook documente les contrôles de qualité, la séparation des données, les modèles évalués, leur optimisation, les matrices de confusion et l'étude de l'importance des variables.
 
+## Compiler le rapport
+
+Le rapport présente l'objectif, la démarche expérimentale, les résultats et les limites du projet. Compilez-le depuis la racine du dépôt avec une distribution LaTeX installée :
+
+```bash
+pdflatex rapport_projet.tex
+```
+
+Le logo est chargé depuis `assets/faculte-logo.png`; conservez ce fichier à cet emplacement pour compiler le rapport.
+
 ## Méthodologie et limites
 
 - La tâche est une classification binaire; les performances sont analysées avec des métriques adaptées, notamment le F1 macro et le rappel de la classe échec.
@@ -112,6 +125,6 @@ Pandas, NumPy, scikit-learn, Matplotlib, Seaborn et Jupyter. XGBoost est faculta
 
 ## Cadre du projet
 
-Ce projet est réalisé par **MEZAROU Assia et MOUFID Nouhaila** étudiants du **Master ISI, Semestre 1 (S1)**. Il est encadré par **Pr.KALLOUBI Fahd**.
+Ce projet est réalisé par **MEZAROU Assia et MOUFID Nouhaila**, étudiants du **Master ISI, Semestre 1 (S1)**. Il est encadré par **Pr. KALLOUBI Fahd**.
 
 L’objectif est d’appliquer les méthodes d’apprentissage automatique étudiées au cours du semestre pour analyser et classifier les résultats scolaires des élèves.
