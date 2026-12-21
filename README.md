@@ -112,4 +112,6 @@ Pandas, NumPy, scikit-learn, Matplotlib, Seaborn et Jupyter. XGBoost est faculta
 
 ## Cadre du projet
 
-Projet réalisé en groupe de deux étudiants dans le cadre d'un travail académique en Machine Learning et Data Science.
+Ce projet est réalisé par **MEZAROU Assia et MOUFID Nouhaila** étudiants du **Master ISI, Semestre 1 (S1)**. Il est encadré par **Pr.KALLOUBI Fahd**.
+
+L’objectif est d’appliquer les méthodes d’apprentissage automatique étudiées au cours du semestre pour analyser et classifier les résultats scolaires des élèves.
