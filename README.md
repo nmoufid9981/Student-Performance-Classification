@@ -119,7 +119,9 @@ Le logo est chargé depuis `assets/faculte-logo.png`; conservez ce fichier à ce
 
 La présentation finale résume la problématique, le jeu de données, la méthodologie, les algorithmes étudiés, les résultats expérimentaux et les conclusions du projet.
 
-[Consulter la présentation PowerPoint](presentation/présentation_réussite_scolaire.pptx)
+[Consulter la présentation (PDF)](presentation/présentation_réussite_scolaire.pdf)
+
+[Télécharger la présentation (PowerPoint)](presentation/présentation_réussite_scolaire.pptx)
 
 ## Méthodologie et limites
 
