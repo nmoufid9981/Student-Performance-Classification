@@ -32,7 +32,8 @@ Student-Performance-Classification/
 ├── predict_student.py              # Prédiction pour un élève
 ├── rapport_projet.tex		    # Rapport académique
 ├── presentation/
-│   └── présentation_réussite_scolaire.pptx   # Présentation finale
+│   └── présentation_réussite_scolaire.pptx   
+│   └── présentation_réussite_scolaire.pdf
 ├── assets/
 │   └── faculte-logo.png            # Logo sur la page de garde du rapport
 ├── data/
