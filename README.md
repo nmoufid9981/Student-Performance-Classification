@@ -1,4 +1,4 @@
-# Prédiction de la réussite scolaire des étudiants
+﻿# Prédiction de la réussite scolaire des étudiants
 
 Projet académique de classification supervisée : à partir d'informations scolaires, familiales et personnelles, le modèle estime si un étudiant est susceptible de réussir son examen final de portugais.
 
@@ -30,7 +30,9 @@ Les variables disponibles couvrent notamment l'âge, l'école, le temps d'étude
 Student-Performance-Classification/
 ├── 01_Data_Exploration.ipynb       # Exploration, modèles et comparaison
 ├── predict_student.py              # Prédiction pour un élève
-├── rapport_projet.tex              # Rapport académique
+├── rapport_projet.tex		    # Rapport académique
+├── presentation/
+│   └── présentation_réussite_scolaire.pptx   # Présentation finale
 ├── assets/
 │   └── faculte-logo.png            # Logo sur la page de garde du rapport
 ├── data/
@@ -111,6 +113,15 @@ pdflatex rapport_projet.tex
 ```
 
 Le logo est chargé depuis `assets/faculte-logo.png`; conservez ce fichier à cet emplacement pour compiler le rapport.
+
+
+## Présentation du projet
+
+La présentation finale résume la problématique, le jeu de données, la méthodologie, les algorithmes étudiés, les résultats expérimentaux et les conclusions du projet.
+
+[Consulter la présentation PowerPoint](presentation/présentation_réussite_scolaire.pptx)
+
+## Méthodologie et limites
 
 ## Méthodologie et limites
 
